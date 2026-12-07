@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOONDROP Sound-Tuning Tool · MM3A</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="accent-blue">
+  <!-- Splash -->
+  <div id="splash">
+    <div class="logo">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="2.5" opacity="0.25"/>
+        <path d="M16 42V22l16 14 16-14v20" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>MOONDROP</span>
+    </div>
+  </div>
+
+  <div id="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 18V6l8 7 8-7v12"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>MOONDROP</b>
+          <span data-i18n="appSubtitle">Desktop DSP · Parametric EQ for MM3A</span>
+        </div>
+      </div>
+
+      <nav class="tabs" id="main-tabs" hidden>
+        <div class="indicator" id="tab-indicator"></div>
+        <button data-tab="official" class="active">
+          <svg class="i" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7L12 16l-6.5 4.5 2-7L2 9h7z"/></svg>
+          <span data-i18n="tabs.official">Official Presets</span>
+        </button>
+        <button data-tab="custom">
+          <svg class="i" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span data-i18n="tabs.custom">Custom Presets</span>
+        </button>
+        <button data-tab="advanced">
+          <svg class="i" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span data-i18n="tabs.advanced">Parametric EQ</span>
+        </button>
+        <button data-tab="configs">
+          <svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="tabs.configs">Configs &amp; I/O</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="device-chip" id="btn-device-chip" hidden title="Device">
+          <img src="assets/mm3a.svg" alt="MM3A" />
+          <div>
+            <div class="name" id="chip-name">MM3A</div>
+            <div class="sub" id="chip-sub">FW 1.2.8</div>
+          </div>
+          <span class="dot" id="chip-dot"></span>
+        </button>
+
+        <div class="pill-group">
+          <button class="btn ghost icon sm" id="btn-theme" title="Toggle Dark/Light">
+            <svg class="i" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button class="btn ghost sm" id="btn-lang" title="Language">
+            <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span id="lang-label">EN</span>
+          </button>
+          <button class="btn ghost icon sm" id="btn-settings" title="Settings">
+            <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="btn ghost icon sm" id="btn-toggle-panel" hidden title="Toggle Side Panel">
+            <svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Connection View -->
+      <section class="scroll" id="view-connect">
+        <div class="connect">
+          <h1 data-i18n="connect.title">USB Device Connection</h1>
+          <p class="lead" data-i18n="connect.lead">Follow the steps below to connect your MOONDROP MM3A or compatible FreeDSP device</p>
+
+          <div class="stepper" id="connect-stepper">
+            <div class="step active"><div class="num">1</div><span data-i18n="connect.steps.0">Prepare to connect</span></div>
+            <div class="step"><div class="num">2</div><span data-i18n="connect.steps.1">Select device</span></div>
+            <div class="step"><div class="num">3</div><span data-i18n="connect.steps.2">Authorize access</span></div>
+            <div class="step"><div class="num">4</div><span data-i18n="connect.steps.3">Connection completed</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M8 6l4-4 4 4"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg></div>
+              <div>
+                <h3 data-i18n="connect.prepareTitle">Prepare to connect</h3>
+                <p data-i18n="connect.prepareDesc">Connect your MOONDROP MM3A via USB-C and power it on, then click "Start connecting".</p>
+              </div>
+            </div>
+            <div class="connect-actions">
+              <button class="btn primary lg pill" id="btn-connect">
+                <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+                <span data-i18n="connect.startBtn">Start connecting</span>
+              </button>
+              <button class="btn lg pill" id="btn-demo">
+                <svg class="i" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span data-i18n="connect.demoBtn">Virtual MM3A (Demo)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+              <div>
+                <h3 data-i18n="connect.supportedTitle">Supported products</h3>
+              </div>
+            </div>
+            <div class="products" id="products-grid"></div>
+            <div class="hint-box" style="margin-top:16px">
+              <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span data-i18n="connect.hint">When prompted, select the MOONDROP MM3A HID interface. On Windows no extra driver is required.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Connected Workspace -->
+      <section class="workspace" id="view-workspace" hidden>
+        <div class="main-col">
+          <!-- Frequency Response Graph -->
+          <div class="card graph-card">
+            <div class="graph-head">
+              <h2>MOONDROP MM3A · DSP Curve</h2>
+              <span class="badge primary" id="mode-badge">Custom PEQ (Slot 63)</span>
+              <span class="badge" id="pregain-badge">Pre-Gain: 0.0 dB</span>
+              <span class="spacer"></span>
+              <div class="legend" id="graph-legend"></div>
+            </div>
+            <div class="graph-wrap">
+              <canvas id="eq-canvas"></canvas>
+              <div class="graph-readout" id="graph-readout">1.00 kHz · 0.0 dB</div>
+            </div>
+          </div>
+
+          <!-- Tab 1: Official Presets -->
+          <div class="view" id="tab-official">
+            <div class="section-title">
+              <span data-i18n="presets.officialTitle">Hardware Official Presets</span>
+              <span class="muted" data-i18n="presets.officialSub">Stored directly in the MM3A DSP firmware</span>
+            </div>
+            <div class="preset-grid" id="official-grid"></div>
+          </div>
+
+          <!-- Tab 2: Custom Presets -->
+          <div class="view" id="tab-custom" hidden>
+            <div class="section-title">
+              <span data-i18n="presets.customTitle">Saved Custom Presets</span>
+              <span class="muted" data-i18n="presets.customSub">Stored locally on your PC — click to apply to MM3A</span>
+              <span class="spacer"></span>
+              <button class="btn primary sm pill" id="btn-save-preset">
+                <svg class="i" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span data-i18n="presets.newPreset">Save Current as Preset</span>
+              </button>
+            </div>
+            <div class="preset-grid" id="custom-grid"></div>
+
+            <div class="section-title" style="margin-top:26px">
+              <span data-i18n="presets.libraryTitle">Curated Studio &amp; Room Presets</span>
+              <span class="muted" data-i18n="presets.librarySub">One-click acoustic profiles</span>
+            </div>
+            <div class="preset-grid" id="library-grid"></div>
+          </div>
+
+          <!-- Tab 3: Advanced Parametric EQ -->
+          <div class="view" id="tab-advanced" hidden>
+            <div class="peq-toolbar">
+              <h3 class="card-title" data-i18n="peq.title">8-Band Parametric EQ</h3>
+              <span class="spacer"></span>
+              <button class="btn sm" id="btn-undo" title="Ctrl+Z">
+                <svg class="i" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                <span data-i18n="peq.undo">Undo</span>
+              </button>
+              <button class="btn sm" id="btn-redo" title="Ctrl+Y">
+                <svg class="i" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+                <span data-i18n="peq.redo">Redo</span>
+              </button>
+              <button class="btn sm" id="btn-ab">
+                <span data-i18n="peq.abCompare">A/B Compare</span>: <b id="ab-label">A</b>
+              </button>
+              <button class="btn sm" id="btn-read-device">
+                <svg class="i" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                <span data-i18n="peq.readDevice">Read from Device</span>
+              </button>
+              <button class="btn sm" id="btn-reset-flat" data-i18n="peq.resetFlat">Reset Flat</button>
+              <button class="btn sm" id="btn-apply-ram" data-i18n="peq.applyRam">Apply (Live)</button>
+              <button class="btn primary sm" id="btn-save-flash">
+                <svg class="i" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+                <span data-i18n="peq.saveFlash">Save to Flash</span>
+              </button>
+            </div>
+
+            <table class="peq-table">
+              <thead>
+                <tr>
+                  <th data-i18n="peq.band">Band</th>
+                  <th data-i18n="peq.on">On</th>
+                  <th data-i18n="peq.type">Filter Type</th>
+                  <th data-i18n="peq.freq">Frequency (Hz)</th>
+                  <th data-i18n="peq.gain">Gain (dB)</th>
+                  <th data-i18n="peq.q">Q Factor</th>
+                </tr>
+              </thead>
+              <tbody id="peq-rows"></tbody>
+            </table>
+
+            <div class="card pregain-card">
+              <strong data-i18n="peq.preGain">Pre-Gain</strong>
+              <input type="range" id="pregain-slider" min="-24" max="0" step="0.1" value="0" />
+              <input type="number" class="input" id="pregain-input" min="-128" max="0" step="0.1" value="0" style="width:90px" />
+              <button class="btn sm" id="btn-auto-pregain" data-i18n="peq.autoPreGain">Auto Anti-Clip</button>
+            </div>
+          </div>
+
+          <!-- Tab 4: Configs & Import/Export -->
+          <div class="view" id="tab-configs" hidden>
+            <div class="cfg-grid">
+              <div class="card">
+                <div class="card-head">
+                  <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+                  <div>
+                    <h3 data-i18n="configs.importTitle">Import EQ Profile</h3>
+                    <p data-i18n="configs.importDesc">Drop Equalizer APO / AutoEQ (.txt), JSON (.json), or paste a share code</p>
+                  </div>
+                </div>
+                <div class="dropzone" id="import-drop">
+                  <span data-i18n="configs.dropHint">Drag &amp; drop .txt / .json file here, or click to browse</span>
+                  <input type="file" id="import-file" accept=".txt,.json,.csv" hidden />
+                </div>
+                <textarea class="input" id="import-text" rows="4" data-i18n-ph="configs.pastePlaceholder" placeholder="Paste Equalizer APO ParametricEQ.txt, JSON, or mm3a:... share code here"></textarea>
+                <div class="row">
+                  <button class="btn sm" id="btn-import-preview" data-i18n="configs.importBtn">Import &amp; Preview</button>
+                  <button class="btn primary sm" id="btn-import-apply" data-i18n="configs.importApplyBtn">Import &amp; Apply to MM3A</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+                  <div>
+                    <h3 data-i18n="configs.exportTitle">Export &amp; Share</h3>
+                    <p data-i18n="configs.exportDesc">Export your current 8-band curve for Equalizer APO, Peace, Wavelet, or backup.</p>
+                  </div>
+                </div>
+                <div class="col">
+                  <button class="btn" id="btn-export-apo" data-i18n="configs.exportApo">Export APO (.txt)</button>
+                  <button class="btn" id="btn-export-graphic" data-i18n="configs.exportGraphic">Export GraphicEQ (.txt)</button>
+                  <button class="btn" id="btn-export-json" data-i18n="configs.exportJson">Export JSON (.json)</button>
+                  <button class="btn primary" id="btn-copy-share" data-i18n="configs.copyShare">Copy Share Code</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
+                  <div>
+                    <h3 data-i18n="configs.measureTitle">Measurement Overlay &amp; Calibration</h3>
+                    <p data-i18n="configs.measureDesc">Load a REW frequency response (.txt/.csv) onto the graph, or run Speaker Calibration.</p>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="row">
+                    <button class="btn grow" id="btn-load-measure" data-i18n="configs.loadMeasure">Load REW Curve</button>
+                    <button class="btn" id="btn-clear-measure" data-i18n="configs.clearMeasure">Clear Overlay</button>
+                    <input type="file" id="measure-file" accept=".txt,.csv" hidden />
+                  </div>
+                  <button class="btn primary" id="btn-open-calib" data-i18n="configs.startCalib">Open Speaker Calibration</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Control Panel -->
+        <aside class="control-panel">
+          <div class="dev-hero">
+            <img src="assets/mm3a.svg" alt="MOONDROP MM3A" />
+            <h3 id="panel-dev-name">MOONDROP MM3A</h3>
+            <span class="badge success" id="panel-conn-badge">Connected · USB HID</span>
+          </div>
+
+          <div class="panel-section">
+            <h5 data-i18n="panel.deviceInfo">Device Information</h5>
+            <dl class="kv">
+              <dt data-i18n="panel.firmware">Firmware</dt><dd id="info-fw">—</dd>
+              <dt data-i18n="panel.serial">Serial No.</dt><dd id="info-sn">—</dd>
+              <dt data-i18n="panel.prodDate">Manufactured</dt><dd id="info-date">—</dd>
+              <dt data-i18n="panel.usbId">USB VID:PID</dt><dd id="info-vidpid">35D8:012E</dd>
+              <dt data-i18n="panel.mode">DSP Mode</dt><dd id="info-mode">—</dd>
+            </dl>
+          </div>
+
+          <div class="panel-section">
+            <h5 data-i18n="panel.controls">Hardware Controls</h5>
+            <div class="setting">
+              <div class="label">
+                <span data-i18n="panel.lrReverse">Swap L/R Channels</span>
+                <small data-i18n="panel.lrReverseDesc">Invert left and right speaker output</small>
+              </div>
+              <span class="saved" id="saved-lr" data-i18n="panel.saved">Saved</span>
+              <label class="switch"><input type="checkbox" id="sw-lr" /><span></span></label>
+            </div>
+
+            <div class="setting">
+              <div class="label">
+                <span data-i18n="panel.autoSleep">Auto Sleep</span>
+                <small data-i18n="panel.autoSleepDesc">Enter low-power standby when idle</small>
+              </div>
+              <span class="saved" id="saved-sleep" data-i18n="panel.saved">Saved</span>
+              <label class="switch"><input type="checkbox" id="sw-sleep" /><span></span></label>
+            </div>
+
+            <div class="setting stack" id="prompt-tone-box">
+              <div class="row">
+                <div class="label">
+                  <span data-i18n="panel.promptTone">Prompt Tone</span>
+                  <small data-i18n="panel.promptToneDesc">Voice / chime notifications on MM3A</small>
+                </div>
+                <span class="saved" id="saved-prompt" data-i18n="panel.saved">Saved</span>
+                <label class="switch"><input type="checkbox" id="sw-prompt" /><span></span></label>
+              </div>
+              <div class="row" style="margin-top:6px">
+                <span class="muted" style="font-size:12px" data-i18n="panel.promptVolume">Volume</span>
+                <input type="range" id="rng-prompt" min="0" max="100" step="1" class="grow" />
+                <span class="mono" id="val-prompt" style="width:32px;text-align:end">60</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <h5 data-i18n="panel.maintenance">Maintenance &amp; Tools</h5>
+            <div class="col">
+              <button class="btn" id="btn-open-console">
+                <svg class="i" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                <span data-i18n="panel.openConsole">HID Protocol Console</span>
+              </button>
+              <button class="btn danger" id="btn-factory-reset">
+                <svg class="i" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                <span data-i18n="panel.factoryReset">Factory Reset Flash</span>
+              </button>
+              <button class="btn" id="btn-disconnect" data-i18n="connect.disconnect">Disconnect</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <div class="version-badge">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span data-i18n="betaBadge">Desktop Edition v1.0.0 · MM3A</span>
+    </div>
+  </div>
+
+  <!-- Busy indicator -->
+  <div class="busy" id="busy" hidden>
+    <div class="spinner"></div>
+    <span id="busy-text">Syncing…</span>
+    <div class="progress" id="busy-bar" hidden><i></i></div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toasts"></div>
+
+  <!-- HID Console Drawer -->
+  <div class="console" id="console-drawer">
+    <div class="console-head">
+      <strong data-i18n="console.title">HID Protocol Console (Report 0x4B)</strong>
+      <span class="spacer"></span>
+      <button class="btn sm" id="btn-console-clear" data-i18n="console.clear">Clear</button>
+      <button class="btn sm icon" id="btn-console-close">✕</button>
+    </div>
+    <div class="console-log" id="console-log"></div>
+    <div class="console-foot">
+      <input class="input grow mono" id="console-input" data-i18n-ph="console.placeholder" placeholder="Hex bytes, e.g.: 80 0c 00" />
+      <button class="btn primary sm" id="btn-console-send" data-i18n="console.send">Send Hex</button>
+    </div>
+  </div>
+
+  <!-- Dialog: HID Device Picker (Electron select-hid-device) -->
+  <dialog id="dlg-hid-picker">
+    <div class="dlg-head">
+      <h3 data-i18n="connect.pickingTitle">Select HID Device</h3>
+      <button class="btn ghost icon sm" id="btn-hid-cancel">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div class="device-list" id="hid-device-list"></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" id="btn-hid-cancel-foot" data-i18n="connect.cancel">Cancel</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Settings -->
+  <dialog id="dlg-settings">
+    <div class="dlg-head">
+      <h3 data-i18n="settings.title">Appearance &amp; Preferences</h3>
+      <button class="btn ghost icon sm" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div class="form-row">
+        <label data-i18n="settings.theme">Theme</label>
+        <div class="segmented" id="seg-theme">
+          <button data-theme="dark" class="active" data-i18n="settings.dark">Dark</button>
+          <button data-theme="light" data-i18n="settings.light">Light</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="settings.language">Language</label>
+        <select class="input" id="sel-lang"></select>
+      </div>
+      <div class="form-row">
+        <label data-i18n="settings.accent">Accent Color</label>
+        <div class="swatches" id="accent-swatches">
+          <button class="swatch active" data-accent="blue" style="background:#0a6cff"></button>
+          <button class="swatch" data-accent="neutral" style="background:#737373"></button>
+          <button class="swatch" data-accent="violet" style="background:#7c3aed"></button>
+          <button class="swatch" data-accent="green" style="background:#16a34a"></button>
+          <button class="swatch" data-accent="orange" style="background:#ea580c"></button>
+          <button class="swatch" data-accent="rose" style="background:#e11d48"></button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>
+          <span data-i18n="settings.autoApply">Live Auto-Apply</span>
+          <small data-i18n="settings.autoApplyDesc">Send PEQ changes to MM3A in real time</small>
+        </label>
+        <label class="switch"><input type="checkbox" id="sw-auto-apply" checked /><span></span></label>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" id="btn-devtools" data-i18n="settings.devtools">Open DevTools</button>
+      <button class="btn primary" onclick="this.closest('dialog').close()" data-i18n="settings.close">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Save Custom Preset -->
+  <dialog id="dlg-save-preset">
+    <div class="dlg-head">
+      <h3 data-i18n="presets.newPreset">Save Current as Preset</h3>
+      <button class="btn ghost icon sm" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div class="col">
+        <input class="input" id="preset-name-input" placeholder="My MM3A Tuning" />
+        <input class="input" id="preset-desc-input" placeholder="Optional description..." />
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" onclick="this.closest('dialog').close()" data-i18n="connect.cancel">Cancel</button>
+      <button class="btn primary" id="btn-confirm-save-preset" data-i18n="presets.apply">Save</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Speaker Calibration -->
+  <dialog id="dlg-calib" class="wide">
+    <div class="dlg-head">
+      <h3 data-i18n="calib.title">Speaker Room Calibration</h3>
+      <button class="btn ghost icon sm" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <div class="dlg-body col">
+      <p class="muted" style="margin:0" data-i18n="calib.desc"></p>
+      <div class="form-row">
+        <label data-i18n="calib.step1">1. Select Microphone</label>
+        <select class="input" id="calib-mic-select"></select>
+      </div>
+      <div class="form-row">
+        <label data-i18n="calib.step2">2. Play Test Signal &amp; Record</label>
+        <div class="row wrap">
+          <button class="btn sm" id="btn-calib-noise" data-i18n="calib.playNoise">Play Pink Noise</button>
+          <button class="btn sm" id="btn-calib-sweep" data-i18n="calib.playSweep">Play Sine Sweep</button>
+          <button class="btn sm" id="btn-calib-stop" data-i18n="calib.stopAudio">Stop Audio</button>
+          <button class="btn primary sm" id="btn-calib-measure" data-i18n="calib.measureBtn">Measure Room (3s)</button>
+        </div>
+      </div>
+      <div class="meter"><i id="calib-meter"></i></div>
+      <div id="calib-result" class="muted" style="font-size:12.5px"></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" onclick="this.closest('dialog').close()" data-i18n="calib.close">Close</button>
+      <button class="btn primary" id="btn-calib-apply" disabled data-i18n="calib.applyCalib">Apply Correction to PEQ</button>
+    </div>
+  </dialog>
+
+  <script src="js/hid.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/eqmath.js"></script>
+  <script src="js/formats.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/calibration.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 290">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b3d42"/>
+      <stop offset="0.55" stop-color="#1d1e21"/>
+      <stop offset="1" stop-color="#101113"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0d0d0f"/>
+      <stop offset="1" stop-color="#232428"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2b2f"/>
+      <stop offset="1" stop-color="#161719"/>
+    </linearGradient>
+    <radialGradient id="cone" cx="0.42" cy="0.38" r="0.7">
+      <stop offset="0" stop-color="#5b5e66"/>
+      <stop offset="0.45" stop-color="#2b2d32"/>
+      <stop offset="1" stop-color="#0b0b0d"/>
+    </radialGradient>
+    <radialGradient id="dust" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#d9c08a"/>
+      <stop offset="0.6" stop-color="#9c7f45"/>
+      <stop offset="1" stop-color="#4e3d1e"/>
+    </radialGradient>
+    <radialGradient id="tw" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#f2f2f4"/>
+      <stop offset="0.5" stop-color="#9a9ca3"/>
+      <stop offset="1" stop-color="#2a2b2f"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e6cf98"/>
+      <stop offset="1" stop-color="#7a5f2c"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6"/>
+      <feOffset dy="8"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.45"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <g id="speaker">
+      <!-- side depth -->
+      <path d="M128 18 L150 30 L150 248 L128 262 Z" fill="url(#side)"/>
+      <!-- front body -->
+      <rect x="0" y="10" width="130" height="254" rx="16" fill="url(#body)"/>
+      <rect x="6" y="16" width="118" height="242" rx="12" fill="url(#face)" stroke="#3c3e44" stroke-width="1"/>
+      <!-- tweeter -->
+      <circle cx="65" cy="66" r="25" fill="#0e0f11" stroke="url(#ring)" stroke-width="2.5"/>
+      <circle cx="65" cy="66" r="19" fill="#1b1c1f"/>
+      <circle cx="65" cy="66" r="11" fill="url(#tw)"/>
+      <!-- woofer -->
+      <circle cx="65" cy="168" r="50" fill="#0b0b0c" stroke="url(#ring)" stroke-width="3"/>
+      <circle cx="65" cy="168" r="44" fill="#141416"/>
+      <circle cx="65" cy="168" r="38" fill="url(#cone)"/>
+      <circle cx="65" cy="168" r="15" fill="url(#dust)"/>
+      <!-- port & led -->
+      <rect x="40" y="232" width="50" height="8" rx="4" fill="#09090a"/>
+      <circle cx="112" cy="246" r="2.6" fill="#38bdf8"/>
+      <!-- highlight -->
+      <path d="M10 24 Q12 18 22 18 L60 18 Q30 60 12 120 Z" fill="#ffffff" opacity="0.05"/>
+    </g>
+  </defs>
+  <ellipse cx="210" cy="276" rx="190" ry="10" fill="#000" opacity="0.35"/>
+  <g filter="url(#shadow)">
+    <use href="#speaker" x="40" y="4"/>
+    <use href="#speaker" x="232" y="4"/>
+  </g>
+</svg>
