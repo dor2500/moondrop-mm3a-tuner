@@ -27,9 +27,51 @@
         try { this.source.disconnect(); } catch (_) {}
         this.source = null;
       }
+      if (this._extraNodes) {
+        this._extraNodes.forEach((n) => { try { n.disconnect(); } catch (_) {} });
+        this._extraNodes = null;
+      }
     }
 
-    playPinkNoise(durationSec = 10) {
+    _connectOut(node, channel = 'both', volume = 0.2) {
+      const ctx = this.ensureCtx();
+      const gain = ctx.createGain();
+      gain.gain.value = Math.max(0, Math.min(1, volume));
+      const pan = ctx.createStereoPanner();
+      pan.pan.value = channel === 'L' ? -1 : channel === 'R' ? 1 : 0;
+      node.connect(gain);
+      gain.connect(pan);
+      pan.connect(ctx.destination);
+      this._extraNodes = [gain, pan];
+    }
+
+    playTone(freq = 1000, channel = 'both', volume = 0.15) {
+      this.stopAudio();
+      const ctx = this.ensureCtx();
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = Math.max(20, Math.min(20000, freq));
+      this._connectOut(osc, channel, volume);
+      osc.start();
+      this.source = osc;
+    }
+
+    playWhiteNoise(channel = 'both', volume = 0.12) {
+      this.stopAudio();
+      const ctx = this.ensureCtx();
+      const len = ctx.sampleRate * 4;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const out = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) out[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      this._connectOut(src, channel, volume);
+      src.start();
+      this.source = src;
+    }
+
+    playPinkNoise(durationSec = 10, channel = 'both', volume = 0.18) {
       this.stopAudio();
       const ctx = this.ensureCtx();
       const len = ctx.sampleRate * durationSec;
@@ -44,13 +86,13 @@
         b3 = 0.86650 * b3 + white * 0.3104856;
         b4 = 0.55000 * b4 + white * 0.5329522;
         b5 = -0.7616 * b5 - white * 0.0168980;
-        out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.035;
+        out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
         b6 = white * 0.115926;
       }
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.loop = true;
-      src.connect(ctx.destination);
+      this._connectOut(src, channel, volume);
       src.start();
       this.source = src;
     }

@@ -51,6 +51,10 @@
           <svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span data-i18n="tabs.configs">Configs &amp; I/O</span>
         </button>
+        <button data-tab="audiotest">
+          <svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span data-i18n="tabs.audiotest">Audio Test</span>
+        </button>
       </nav>
 
       <div class="top-actions">
@@ -140,7 +144,15 @@
               <h2>MOONDROP MM3A · DSP Curve</h2>
               <span class="badge primary" id="mode-badge">Custom PEQ (Slot 63)</span>
               <span class="badge" id="pregain-badge">Pre-Gain: 0.0 dB</span>
+              <span class="badge" id="peak-badge">Peak: 0.0 dB</span>
               <span class="spacer"></span>
+              <select class="input" id="sel-target" style="height:28px;font-size:12px;width:auto" title="Target Curve">
+                <option value="none" data-i18n="targets.none">Target: Off</option>
+                <option value="harman" data-i18n="targets.harman">Target: Harman</option>
+                <option value="flat" data-i18n="targets.flat">Target: Flat 0dB</option>
+                <option value="warm" data-i18n="targets.warm">Target: Warm</option>
+                <option value="vshape" data-i18n="targets.vshape">Target: V-Shape</option>
+              </select>
               <div class="legend" id="graph-legend"></div>
             </div>
             <div class="graph-wrap">
@@ -180,7 +192,41 @@
 
           <!-- Tab 3: Advanced Parametric EQ -->
           <div class="view" id="tab-advanced" hidden>
-            <div class="peq-toolbar">
+            <!-- Quick dB Boost & Tone Controls -->
+            <div class="card boost-bar">
+              <div class="boost-group">
+                <div class="row">
+                  <strong data-i18n="boost.masterTitle">dB Volume Boost</strong>
+                  <span class="badge primary mono" id="boost-val">+0.0 dB</span>
+                  <span class="spacer"></span>
+                  <div class="row" style="gap:4px">
+                    <button class="btn sm" data-boost="0">0 dB</button>
+                    <button class="btn sm" data-boost="3">+3 dB</button>
+                    <button class="btn sm" data-boost="6">+6 dB</button>
+                    <button class="btn sm" data-boost="9">+9 dB</button>
+                    <button class="btn sm primary" data-boost="12">+12 dB</button>
+                  </div>
+                </div>
+                <input type="range" id="boost-slider" min="-12" max="12" step="0.5" value="0" />
+              </div>
+
+              <div class="quick-tone">
+                <div class="qt-item">
+                  <div class="row"><span data-i18n="boost.bass">Bass (90Hz)</span><span class="mono muted" id="qt-bass-val">0.0 dB</span></div>
+                  <input type="range" id="qt-bass" min="-12" max="12" step="0.5" value="0" />
+                </div>
+                <div class="qt-item">
+                  <div class="row"><span data-i18n="boost.mids">Mids / Vocal</span><span class="mono muted" id="qt-mids-val">0.0 dB</span></div>
+                  <input type="range" id="qt-mids" min="-12" max="12" step="0.5" value="0" />
+                </div>
+                <div class="qt-item">
+                  <div class="row"><span data-i18n="boost.treble">Treble (8kHz)</span><span class="mono muted" id="qt-treble-val">0.0 dB</span></div>
+                  <input type="range" id="qt-treble" min="-12" max="12" step="0.5" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <div class="peq-toolbar" style="margin-top:14px">
               <h3 class="card-title" data-i18n="peq.title">8-Band Parametric EQ</h3>
               <span class="spacer"></span>
               <button class="btn sm" id="btn-undo" title="Ctrl+Z">
@@ -222,8 +268,8 @@
 
             <div class="card pregain-card">
               <strong data-i18n="peq.preGain">Pre-Gain</strong>
-              <input type="range" id="pregain-slider" min="-24" max="0" step="0.1" value="0" />
-              <input type="number" class="input" id="pregain-input" min="-128" max="0" step="0.1" value="0" style="width:90px" />
+              <input type="range" id="pregain-slider" min="-24" max="12" step="0.1" value="0" />
+              <input type="number" class="input" id="pregain-input" min="-128" max="12" step="0.1" value="0" style="width:90px" />
               <button class="btn sm" id="btn-auto-pregain" data-i18n="peq.autoPreGain">Auto Anti-Clip</button>
             </div>
           </div>
@@ -281,6 +327,76 @@
                     <input type="file" id="measure-file" accept=".txt,.csv" hidden />
                   </div>
                   <button class="btn primary" id="btn-open-calib" data-i18n="configs.startCalib">Open Speaker Calibration</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></div>
+                  <div>
+                    <h3 data-i18n="configs.backupTitle">Full Backup &amp; Restore</h3>
+                    <p data-i18n="configs.backupDesc">Save or restore all custom presets and app preferences in a single file.</p>
+                  </div>
+                </div>
+                <div class="col">
+                  <button class="btn" id="btn-backup-export" data-i18n="configs.backupExport">Export Full Backup (.json)</button>
+                  <button class="btn" id="btn-backup-import" data-i18n="configs.backupImport">Restore from Backup (.json)</button>
+                  <input type="file" id="backup-file" accept=".json" hidden />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 5: Audio Test & Tone Generator -->
+          <div class="view" id="tab-audiotest" hidden>
+            <div class="cfg-grid">
+              <div class="card">
+                <div class="card-head">
+                  <div class="ico"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></div>
+                  <div>
+                    <h3 data-i18n="audiotest.title">Speaker &amp; Channel Test</h3>
+                    <p data-i18n="audiotest.desc">Verify Left/Right channel routing, test frequency response, or check sub-bass extension.</p>
+                  </div>
+                </div>
+
+                <div class="col">
+                  <div class="row">
+                    <span class="muted" style="width:90px" data-i18n="audiotest.channel">Channel</span>
+                    <div class="segmented" id="seg-test-ch">
+                      <button data-ch="L" data-i18n="audiotest.left">Left (L)</button>
+                      <button data-ch="both" class="active" data-i18n="audiotest.stereo">Stereo (L+R)</button>
+                      <button data-ch="R" data-i18n="audiotest.right">Right (R)</button>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <span class="muted" style="width:90px" data-i18n="audiotest.freq">Frequency</span>
+                    <input type="range" id="test-freq" min="20" max="20000" step="1" value="1000" class="grow" />
+                    <span class="mono" id="test-freq-val" style="width:74px;text-align:end">1000 Hz</span>
+                  </div>
+
+                  <div class="row wrap" style="gap:6px">
+                    <button class="btn sm" data-tf="50">50 Hz</button>
+                    <button class="btn sm" data-tf="100">100 Hz</button>
+                    <button class="btn sm" data-tf="440">440 Hz</button>
+                    <button class="btn sm" data-tf="1000">1 kHz</button>
+                    <button class="btn sm" data-tf="5000">5 kHz</button>
+                    <button class="btn sm" data-tf="10000">10 kHz</button>
+                  </div>
+
+                  <div class="row">
+                    <span class="muted" style="width:90px" data-i18n="audiotest.volume">Volume</span>
+                    <input type="range" id="test-vol" min="1" max="50" step="1" value="15" class="grow" />
+                    <span class="mono" id="test-vol-val" style="width:54px;text-align:end">15%</span>
+                  </div>
+
+                  <div class="row wrap" style="margin-top:6px">
+                    <button class="btn primary" id="btn-test-sine" data-i18n="audiotest.playSine">Play Sine Tone</button>
+                    <button class="btn" id="btn-test-pink" data-i18n="audiotest.playPink">Pink Noise</button>
+                    <button class="btn" id="btn-test-white" data-i18n="audiotest.playWhite">White Noise</button>
+                    <button class="btn" id="btn-test-sweep" data-i18n="audiotest.playSweep">Log Sweep</button>
+                    <button class="btn danger" id="btn-test-stop" data-i18n="audiotest.stop">Stop</button>
+                  </div>
                 </div>
               </div>
             </div>

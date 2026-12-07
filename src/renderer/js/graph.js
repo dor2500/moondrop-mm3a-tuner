@@ -29,16 +29,18 @@
       this.hovered = -1;
       this.dragging = -1;
       this.measurement = null; // [[freq, db], ...]
+      this.targetCurve = null; // [[freq, db], ...]
       this.freqs = global.EQMath.logFreqs(320, F_MIN, F_MAX);
       this._bind();
       this.resize();
     }
 
-    setState({ bands, preGain, selected, measurement }) {
+    setState({ bands, preGain, selected, measurement, targetCurve }) {
       if (bands !== undefined) this.bands = bands;
       if (preGain !== undefined) this.preGain = preGain;
       if (selected !== undefined) this.selected = selected;
       if (measurement !== undefined) this.measurement = measurement;
+      if (targetCurve !== undefined) this.targetCurve = targetCurve;
       this.draw();
     }
 
@@ -220,6 +222,21 @@
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
         this.measurement.forEach(([f, db], i) => {
+          const x = this.xOf(f), y = this.yOf(db);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Optional target curve overlay
+      if (this.targetCurve && this.targetCurve.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = '#22c55e';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        this.targetCurve.forEach(([f, db], i) => {
           const x = this.xOf(f), y = this.yOf(db);
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });

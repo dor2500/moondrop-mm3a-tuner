@@ -24,6 +24,7 @@ const shots = [
   { file: '04-custom-presets.png', query: '?demo=1&tab=custom' },
   { file: '05-configs-io.png', query: '?demo=1&tab=configs' },
   { file: '06-hebrew-rtl.png', query: '?demo=1&tab=advanced&lang=he' },
+  { file: '07-audio-test.png', query: '?demo=1&tab=audiotest' },
 ];
 
 for (const s of shots) {

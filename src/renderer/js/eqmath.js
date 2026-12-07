@@ -88,5 +88,18 @@
     return -Math.ceil(peak * 10) / 10;
   }
 
-  global.EQMath = { coeffs, magnitudeDb, logFreqs, bandResponse, totalResponse, autoPreGain, isActive, FS };
+  function peakDb(bands, preGain = 0) {
+    const freqs = logFreqs(256);
+    return Math.max(...totalResponse(bands, freqs, preGain));
+  }
+
+  const TARGET_CURVES = {
+    none: null,
+    flat: [[20, 0], [20000, 0]],
+    harman: [[20, 4.5], [50, 4.2], [100, 3.0], [200, 1.2], [500, 0], [1000, 0], [3000, 0.5], [8000, -1.0], [16000, -2.5], [20000, -3.5]],
+    warm: [[20, 5.0], [80, 4.0], [200, 2.0], [600, 0.5], [2000, -0.5], [8000, -2.0], [20000, -3.0]],
+    vshape: [[20, 5.5], [90, 4.0], [300, 0], [1000, -1.5], [4000, 1.5], [10000, 4.0], [20000, 3.5]],
+  };
+
+  global.EQMath = { coeffs, magnitudeDb, logFreqs, bandResponse, totalResponse, autoPreGain, peakDb, TARGET_CURVES, isActive, FS };
 })(window);

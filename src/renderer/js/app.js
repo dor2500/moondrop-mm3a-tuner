@@ -350,8 +350,26 @@
     $('#mode-badge').textContent = label;
     $('#info-mode').textContent = isPeq ? 'Custom PEQ (63)' : `Preset #${state.eqIndex}`;
     $('#pregain-badge').textContent = `${t('peq.preGain')}: ${state.preGain.toFixed(1)} dB`;
-    $('#pregain-slider').value = Math.max(-24, state.preGain);
+    $('#pregain-slider').value = Math.max(-24, Math.min(12, state.preGain));
     $('#pregain-input').value = state.preGain.toFixed(1);
+
+    // Peak & dB Boost sync
+    const pk = window.EQMath.peakDb(state.bands, state.preGain);
+    const pkBadge = $('#peak-badge');
+    if (pkBadge) {
+      pkBadge.textContent = pk > 0.2 ? `CLIP +${pk.toFixed(1)} dB` : `Peak: ${pk.toFixed(1)} dB`;
+      pkBadge.className = `badge ${pk > 0.2 ? 'danger' : pk > -1.0 ? 'warning' : ''}`;
+    }
+    const bv = $('#boost-val'), bs = $('#boost-slider');
+    if (bv && bs) {
+      const clamped = Math.max(-12, Math.min(12, state.preGain));
+      bs.value = clamped;
+      bv.textContent = `${state.preGain >= 0 ? '+' : ''}${state.preGain.toFixed(1)} dB`;
+    }
+    const b0 = state.bands[0], b3 = state.bands[3], b7 = state.bands[7];
+    if ($('#qt-bass') && b0) { $('#qt-bass').value = b0.gain; $('#qt-bass-val').textContent = `${b0.gain.toFixed(1)} dB`; }
+    if ($('#qt-mids') && b3) { $('#qt-mids').value = b3.gain; $('#qt-mids-val').textContent = `${b3.gain.toFixed(1)} dB`; }
+    if ($('#qt-treble') && b7) { $('#qt-treble').value = b7.gain; $('#qt-treble-val').textContent = `${b7.gain.toFixed(1)} dB`; }
   }
 
   function renderAllWorkspace() {
@@ -658,7 +676,7 @@
   function switchTab(tab) {
     state.activeTab = tab;
     $$('#main-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-    ['official', 'custom', 'advanced', 'configs'].forEach((k) => {
+    ['official', 'custom', 'advanced', 'configs', 'audiotest'].forEach((k) => {
       const el = $(`#tab-${k}`);
       if (el) el.hidden = k !== tab;
     });
@@ -779,9 +797,9 @@
       scheduleLiveApply();
     };
 
-    // Pre-gain
+    // Pre-gain & Master dB Boost
     const onPreGain = (v) => {
-      state.preGain = Math.max(-128, Math.min(0, parseFloat(v) || 0));
+      state.preGain = Math.max(-128, Math.min(12, parseFloat(v) || 0));
       updateModeBadges();
       if (graph) graph.setState({ preGain: state.preGain });
       scheduleLiveApply();
@@ -791,6 +809,85 @@
     $('#btn-auto-pregain').onclick = () => {
       pushHistory();
       onPreGain(window.EQMath.autoPreGain(state.bands));
+    };
+
+    $('#boost-slider').oninput = (e) => onPreGain(e.target.value);
+    $$('[data-boost]').forEach((btn) => {
+      btn.onclick = () => { pushHistory(); onPreGain(parseFloat(btn.dataset.boost)); };
+    });
+
+    // Quick Tone Sliders (Band 1 = Bass, Band 4 = Mids, Band 8 = Treble)
+    const setQuickBand = (idx, type, freq, q, gain) => {
+      const b = state.bands[idx];
+      if (!b) return;
+      b.enabled = true;
+      b.type = type;
+      b.frequency = freq;
+      b.q = q;
+      b.gain = parseFloat(gain) || 0;
+      state.eqIndex = MM3A.peqIndex;
+      renderAllWorkspace();
+      scheduleLiveApply();
+    };
+    $('#qt-bass').oninput = (e) => setQuickBand(0, 'LOW_SHELF', 90, 0.7, e.target.value);
+    $('#qt-mids').oninput = (e) => setQuickBand(3, 'PEAKING', 1500, 1.0, e.target.value);
+    $('#qt-treble').oninput = (e) => setQuickBand(7, 'HIGH_SHELF', 8000, 0.7, e.target.value);
+
+    // Target Curve overlay
+    $('#sel-target').onchange = (e) => {
+      const curve = window.EQMath.TARGET_CURVES[e.target.value] || null;
+      if (graph) graph.setState({ targetCurve: curve });
+    };
+
+    // Audio Test & Tone Generator
+    let testCh = 'both';
+    $$('#seg-test-ch button').forEach((b) => {
+      b.onclick = () => {
+        testCh = b.dataset.ch;
+        $$('#seg-test-ch button').forEach((x) => x.classList.toggle('active', x === b));
+      };
+    });
+    const getTestVol = () => Number($('#test-vol').value) / 100;
+    $('#test-freq').oninput = (e) => {
+      const f = Number(e.target.value);
+      $('#test-freq-val').textContent = f >= 1000 ? `${(f / 1000).toFixed(2)} kHz` : `${f} Hz`;
+    };
+    $$('[data-tf]').forEach((b) => {
+      b.onclick = () => {
+        $('#test-freq').value = b.dataset.tf;
+        $('#test-freq').dispatchEvent(new Event('input'));
+        calibEngine.playTone(Number(b.dataset.tf), testCh, getTestVol());
+      };
+    });
+    $('#test-vol').oninput = (e) => { $('#test-vol-val').textContent = `${e.target.value}%`; };
+    $('#btn-test-sine').onclick = () => calibEngine.playTone(Number($('#test-freq').value), testCh, getTestVol());
+    $('#btn-test-pink').onclick = () => calibEngine.playPinkNoise(30, testCh, getTestVol());
+    $('#btn-test-white').onclick = () => calibEngine.playWhiteNoise(testCh, getTestVol());
+    $('#btn-test-sweep').onclick = () => calibEngine.playSweep(4);
+    $('#btn-test-stop').onclick = () => calibEngine.stopAudio();
+
+    // Full Workspace Backup & Restore
+    $('#btn-backup-export').onclick = () => {
+      const payload = { format: 'mm3a-backup', version: 1, prefs: state.prefs, customPresets: state.customPresets };
+      downloadText('MM3A-Tuner-Backup.json', JSON.stringify(payload, null, 2));
+    };
+    $('#btn-backup-import').onclick = () => $('#backup-file').click();
+    $('#backup-file').onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (Array.isArray(data.customPresets)) {
+          state.customPresets = data.customPresets;
+          saveJSON(STORAGE.customPresets, state.customPresets);
+        }
+        if (data.prefs) {
+          state.prefs = { ...state.prefs, ...data.prefs };
+          saveJSON(STORAGE.prefs, state.prefs);
+        }
+        applyPrefs();
+        toast('Backup restored successfully', 'success');
+      } catch (err) { toast('Invalid backup file', 'error'); }
     };
 
     // Save custom preset

@@ -12,12 +12,14 @@ A standalone Windows desktop application (`.exe` / `Setup.exe`) for **MOONDROP M
 - **8-Band Interactive Parametric EQ** —
   - Real-time frequency response graph (`20 Hz – 20 kHz`, `-24 dB to +18 dB`) with draggable nodes, scroll-wheel Q adjustment, and double-click bypass.
   - Supports **Peaking**, **Low Shelf**, **High Shelf**, **Low Pass**, **High Pass**, and **Bypass**.
+  - **Master dB Volume Boost (`-12 dB` to `+12 dB`)** with instant `+3 / +6 / +9 / +12 dB` presets, real-time **Peak / Clipping meter**, and **Quick Tone Sliders** (`Bass 90Hz`, `Mids / Vocal`, `Treble 8kHz`).
+  - **Target Curve Overlays** (`Harman Speaker`, `Flat 0dB`, `Warm`, `V-Shape`) directly on the DSP graph.
   - **Auto Anti-Clip Pre-Gain**, **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y`), **A/B Comparison**, **Live RAM Apply**, and **Save to Flash** (`Ctrl+S`).
+- **Speaker & Channel Audio Test** — Built-in **Sine Tone Generator** (`20 Hz – 20 kHz`), **Pink/White Noise**, **Log Sweep**, and **Left / Right / Stereo** routing tester.
 - **Custom Presets & Curated Studio Library** — Save unlimited local presets with miniature frequency-response previews, plus 16 built-in room/genre presets (Desk Bounce Fix, Near-Wall Cut, Late Night, FPS Footsteps, etc.).
-- **Import / Export & Room Calibration** —
+- **Import / Export, Backup & Room Calibration** —
   - Import & export **Equalizer APO / AutoEQ (`ParametricEQ.txt`)**, **GraphicEQ (127-band)**, **JSON**, and compact **`mm3a:...` share codes**.
-  - Load **REW frequency response overlays** (`.txt` / `.csv`).
-  - Built-in **Speaker Room Calibration Wizard** using pink noise / sine sweep + microphone measurement.
+  - **Full Workspace Backup & Restore** (`.json`), **REW measurement overlays**, and **Speaker Room Calibration Wizard**.
 - **Full Hardware Control Panel** —
   - **Swap L/R Channels**, **Auto Sleep**, **Prompt Tone** toggle & volume (`0–100`), **Factory Reset Flash**, and a **Raw HID Protocol Console**.
 - **Multi-Language & Themes** — English, **עברית (RTL)**, and 简体中文, with Dark/Light modes and 6 accent colors.

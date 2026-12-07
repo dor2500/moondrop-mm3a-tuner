@@ -29,8 +29,11 @@
     qMax: 10,
     qStep: 0.01,
     preGainMin: -128,
-    preGainMax: 0,
+    preGainMax: 12,
     preGainStep: 0.1,
+    globalGainMin: -18,
+    globalGainMax: 12,
+    globalGainStep: 0.1,
     promptToneMinFirmware: '1.2.6',
     forceUpgradeMinVersion: '1.2.3',
     openSettleDelay: 1000,
@@ -346,6 +349,19 @@
       const c = this.config;
       const v = snap(value, c.preGainMin, c.preGainMax, c.preGainStep);
       await this.send(OP.WRITE, CMD.PRE_GAIN, 2, (dv, o) => dv.setInt16(o, toFixed8(v), true));
+      this.schedule(TIMING.opMs);
+      if (save) await this.saveOffsetToFlash();
+    }
+
+    async readGlobalGain() {
+      const dv = await this.query(OP.READ, CMD.DAC_OFFSET);
+      return fromFixed8(this.i16(dv, PAYLOAD));
+    }
+
+    async writeGlobalGain(value, save = true) {
+      const c = this.config;
+      const v = snap(value, c.globalGainMin, c.globalGainMax, c.globalGainStep);
+      await this.send(OP.WRITE, CMD.DAC_OFFSET, 2, (dv, o) => dv.setInt16(o, toFixed8(v), true));
       this.schedule(TIMING.opMs);
       if (save) await this.saveOffsetToFlash();
     }
