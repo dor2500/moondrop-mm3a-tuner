@@ -1,6 +1,6 @@
 {
   "name": "moondrop-mm3a-tuner",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "MOONDROP MM3A Sound-Tuning Tool — Desktop WebHID DSP & Parametric EQ controller for MOONDROP MM3A (and compatible FreeDSP Pro devices)",
   "main": "src/main.js",
   "author": "dor2500",

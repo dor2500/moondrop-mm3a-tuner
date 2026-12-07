@@ -19,9 +19,10 @@ A standalone Windows desktop application (`.exe` / `Setup.exe`) for **MOONDROP M
 - **Custom Presets & Curated Studio Library** — Save unlimited local presets with miniature frequency-response previews, plus 16 built-in room/genre presets (Desk Bounce Fix, Near-Wall Cut, Late Night, FPS Footsteps, etc.).
 - **Import / Export, Backup & Room Calibration** —
   - Import & export **Equalizer APO / AutoEQ (`ParametricEQ.txt`)**, **GraphicEQ (127-band)**, **JSON**, and compact **`mm3a:...` share codes**.
-  - **Full Workspace Backup & Restore** (`.json`), **REW measurement overlays**, and **Speaker Room Calibration Wizard**.
-- **Full Hardware Control Panel** —
-  - **Swap L/R Channels**, **Auto Sleep**, **Prompt Tone** toggle & volume (`0–100`), **Factory Reset Flash**, and a **Raw HID Protocol Console**.
+  - **Full Workspace Backup & Restore** (`.json`), **REW measurement overlays**, **AutoEQ Target Matcher** (fits 8 bands automatically to Harman / Flat / Warm / V-Shape), **Stash EQ Snapshots**, **EQ Help Guide**, and **Speaker Room Calibration Wizard**.
+- **Full Hardware Control Panel (MM3A + All FreeDSP Devices)** —
+  - **Swap L/R Channels**, **Auto Sleep**, **Prompt Tone** toggle & volume (`0–100`), **Factory Reset Flash**, and **Raw HID Protocol Console** with built-in **Protocol Test & Stability Ping**.
+  - Extended DAC/DSP controls: **DAC Offset / Global Gain**, **Digital Gain Boost (`0–15 dB`)**, **DAC Filter**, **Amp Gain Level**, and **Status LED**.
 - **Multi-Language & Themes** — English, **עברית (RTL)**, and 简体中文, with Dark/Light modes and 6 accent colors.
 
 ## Screenshots

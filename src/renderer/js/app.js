@@ -259,6 +259,7 @@
       $('#main-tabs').hidden = false;
       $('#btn-device-chip').hidden = false;
       $('#btn-toggle-panel').hidden = false;
+      $('#btn-stash').hidden = false;
       document.body.classList.add('app-connected');
 
       $('#chip-name').textContent = isDemo ? 'MM3A (Demo)' : 'MM3A';
@@ -301,6 +302,7 @@
     $('#main-tabs').hidden = true;
     $('#btn-device-chip').hidden = true;
     $('#btn-toggle-panel').hidden = true;
+    $('#btn-stash').hidden = true;
     document.body.classList.remove('app-connected');
   }
 
@@ -341,6 +343,18 @@
     } else {
       ptBox.hidden = true;
     }
+
+    // Extended FreeDSP / DAC controls (best-effort across all devices)
+    const gg = await d.readGlobalGain().catch(() => 0);
+    $('#rng-global-gain').value = gg;
+    $('#val-global-gain').textContent = `${gg.toFixed(1)} dB`;
+    const dg = await d.readDigitalGain().catch(() => 0);
+    $('#rng-digital-gain').value = dg;
+    $('#val-digital-gain').textContent = `${dg.toFixed(1)} dB`;
+    $('#sw-digital-gain').checked = await d.readDigitalGainEnabled().catch(() => false);
+    $('#sel-dac-filter').value = String(await d.readDacFilter().catch(() => 0));
+    $('#sel-gain-level').value = String(await d.readGainLevel().catch(() => 1));
+    $('#sw-led').checked = await d.readLedEnabled().catch(() => true);
   }
 
   function updateModeBadges() {
@@ -995,6 +1009,76 @@
         await loadHardwareControls();
         toast('MM3A flash reset to factory defaults', 'success');
       } finally { setBusy(false); }
+    };
+
+    // Stash EQ
+    const stashSlots = loadJSON('mm3a.stash.v1', []);
+    const renderStash = () => {
+      const list = $('#stash-list');
+      if (!list) return;
+      if (!stashSlots.length) { list.innerHTML = '<p class="muted">No stashed curves yet.</p>'; return; }
+      list.innerHTML = stashSlots.map((s, i) => `
+        <div class="setting">
+          <div class="label"><span>${escapeHtml(s.name)}</span><small>${s.time} · Pre-Gain ${s.preGain.toFixed(1)} dB</small></div>
+          <button class="btn sm primary" data-st-apply="${i}">Load</button>
+          <button class="btn sm danger" data-st-del="${i}">✕</button>
+        </div>
+      `).join('');
+      $$('[data-st-apply]', list).forEach((b) => b.onclick = () => {
+        const s = stashSlots[Number(b.dataset.stApply)];
+        applyProfileToDevice(s, false);
+        $('#dlg-stash').close();
+      });
+      $$('[data-st-del]', list).forEach((b) => b.onclick = () => {
+        stashSlots.splice(Number(b.dataset.stDel), 1);
+        saveJSON('mm3a.stash.v1', stashSlots);
+        renderStash();
+      });
+    };
+    $('#btn-stash').onclick = () => { renderStash(); $('#dlg-stash').showModal(); };
+    $('#btn-stash-add').onclick = () => {
+      stashSlots.unshift({ name: `Stash #${stashSlots.length + 1}`, time: new Date().toLocaleTimeString(), preGain: state.preGain, bands: state.bands.map((b) => ({ ...b })) });
+      if (stashSlots.length > 8) stashSlots.pop();
+      saveJSON('mm3a.stash.v1', stashSlots);
+      renderStash();
+    };
+
+    // Help & AutoEQ
+    $('#btn-help').onclick = () => $('#dlg-help').showModal();
+    $('#btn-open-autoeq').onclick = () => {
+      $('#autoeq-status').textContent = state.measurement ? `Measurement ready (${state.measurement.length} pts).` : 'No REW measurement loaded — will fit directly to target curve from flat.';
+      $('#dlg-autoeq').showModal();
+    };
+    $('#btn-run-autoeq').onclick = () => {
+      const target = window.EQMath.TARGET_CURVES[$('#autoeq-target').value] || window.EQMath.TARGET_CURVES.harman;
+      const meas = state.measurement || [[20, 0], [20000, 0]];
+      const res = window.EQMath.solveAutoEQ(meas, target, MM3A.peqCount);
+      $('#dlg-autoeq').close();
+      applyProfileToDevice({ name: 'AutoEQ Match', bands: res.bands, preGain: res.preGain }, false);
+      switchTab('advanced');
+      toast('AutoEQ 8-band fit loaded into PEQ!', 'success');
+    };
+
+    // Extended Hardware Controls
+    $('#rng-global-gain').oninput = (e) => { $('#val-global-gain').textContent = `${parseFloat(e.target.value).toFixed(1)} dB`; };
+    $('#rng-global-gain').onchange = async (e) => { if (state.device) await state.device.writeGlobalGain(parseFloat(e.target.value), true).catch((err) => toast(err.message, 'error')); };
+    $('#rng-digital-gain').oninput = (e) => { $('#val-digital-gain').textContent = `${parseFloat(e.target.value).toFixed(1)} dB`; };
+    $('#rng-digital-gain').onchange = async (e) => { if (state.device) await state.device.writeDigitalGain(parseFloat(e.target.value)).catch((err) => toast(err.message, 'error')); };
+    $('#sw-digital-gain').onchange = async (e) => { if (state.device) await state.device.writeDigitalGainEnabled(e.target.checked).catch((err) => toast(err.message, 'error')); };
+    $('#sel-dac-filter').onchange = async (e) => { if (state.device) await state.device.writeDacFilter(Number(e.target.value)).catch((err) => toast(err.message, 'error')); };
+    $('#sel-gain-level').onchange = async (e) => { if (state.device) await state.device.writeGainLevel(Number(e.target.value)).catch((err) => toast(err.message, 'error')); };
+    $('#sw-led').onchange = async (e) => { if (state.device) await state.device.writeLedEnabled(e.target.checked).catch((err) => toast(err.message, 'error')); };
+
+    // Protocol Test buttons in HID Console
+    $('#btn-proto-fw').onclick = async () => { if (state.device) logHid('info', 'FW = ' + await state.device.readFirmwareVersion().catch((e) => e.message)); };
+    $('#btn-proto-sn').onclick = async () => { if (state.device) logHid('info', 'SKU/SN = ' + JSON.stringify(await state.device.readSkuSn().catch((e) => e.message))); };
+    $('#btn-proto-eq').onclick = async () => { if (state.device) logHid('info', 'Active EQ Slot = ' + await state.device.readEQIndex().catch((e) => e.message)); };
+    $('#btn-proto-ping').onclick = async () => {
+      if (!state.device) return;
+      const t0 = performance.now();
+      for (let i = 0; i < 10; i++) await state.device.readEQIndex();
+      const dt = (performance.now() - t0).toFixed(1);
+      logHid('info', `Stability Ping 10x OK in ${dt}ms (${(dt / 10).toFixed(1)}ms avg)`);
     };
 
     // HID Console

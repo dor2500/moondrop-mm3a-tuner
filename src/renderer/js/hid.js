@@ -54,10 +54,23 @@
     EQ_UPDATE: 9,
     FIRMWARE_VERSION: 12,
     EQ_ACTIVE: 15,
+    DAC_FILTER: 17,
+    DAC_MODE: 29,
     PRE_GAIN: 35,
+    DEVICE_VOLUME: 36,
+    ANC_OR_MIC_MUTE: 37,
+    GAIN_LEVEL: 38,
+    BATTERY_LEVEL: 39,
+    LED: 40,
+    WEAR_DETECT: 41,
     PROMPT_TONE: 43,
     SKU_SN: 44,
     LR_CHANNEL_REVERSE: 48,
+    ANC_WIND_NOISE: 50,
+    ANC_MODE_V3: 51,
+    DUAL_MIC_ENC: 52,
+    DIGITAL_GAIN: 55,
+    DIGITAL_GAIN_SWITCH: 56,
     AUTO_SLEEP: 57,
   };
   const ERASE_ALL = 4;
@@ -391,6 +404,22 @@
     writeLrChannelReverse(v) { return this.writeSwitch(CMD.LR_CHANNEL_REVERSE, v); }
     readAutoSleep() { return this.readSwitch(CMD.AUTO_SLEEP); }
     writeAutoSleep(v) { return this.writeSwitch(CMD.AUTO_SLEEP, v); }
+
+    /* ---- Extended FreeDSP / MOONDROP device controls ---- */
+    async readDacFilter() { const dv = await this.query(OP.READ, CMD.DAC_FILTER); return this.u8(dv, PAYLOAD); }
+    async writeDacFilter(v) { await this.send(OP.WRITE, CMD.DAC_FILTER, 1, (d, o) => d.setUint8(o, v)); this.schedule(TIMING.opMs); }
+    async readDacMode() { const dv = await this.query(OP.READ, CMD.DAC_MODE); return this.u8(dv, PAYLOAD); }
+    async writeDacMode(v) { await this.send(OP.WRITE, CMD.DAC_MODE, 1, (d, o) => d.setUint8(o, v)); this.schedule(TIMING.opMs); }
+    async readGainLevel() { const dv = await this.query(OP.READ, CMD.GAIN_LEVEL); return this.u8(dv, PAYLOAD); }
+    async writeGainLevel(v) { await this.send(OP.WRITE, CMD.GAIN_LEVEL, 1, (d, o) => d.setUint8(o, v)); this.schedule(TIMING.opMs); }
+    async readLedEnabled() { const dv = await this.query(OP.READ, CMD.LED); return this.u8(dv, PAYLOAD) !== 0; }
+    async writeLedEnabled(v) { await this.send(OP.WRITE, CMD.LED, 1, (d, o) => d.setUint8(o, v ? 1 : 0)); this.schedule(TIMING.opMs); }
+    async readDigitalGain() { const dv = await this.query(OP.READ, CMD.DIGITAL_GAIN); return this.u8(dv, PAYLOAD) / 10; }
+    async writeDigitalGain(v) { await this.send(OP.WRITE, CMD.DIGITAL_GAIN, 1, (d, o) => d.setUint8(o, Math.round(clamp(v, 0, 15) * 10))); this.schedule(TIMING.opMs); }
+    async readDigitalGainEnabled() { const dv = await this.query(OP.READ, CMD.DIGITAL_GAIN_SWITCH); return this.u8(dv, PAYLOAD) !== 0; }
+    async writeDigitalGainEnabled(v) { await this.send(OP.WRITE, CMD.DIGITAL_GAIN_SWITCH, 1, (d, o) => d.setUint8(o, v ? 1 : 0)); this.schedule(TIMING.opMs); }
+    async readDeviceVolume() { const dv = await this.query(OP.READ, CMD.DEVICE_VOLUME); return this.u8(dv, PAYLOAD); }
+    async writeDeviceVolume(v) { await this.send(OP.WRITE, CMD.DEVICE_VOLUME, 1, (d, o) => d.setUint8(o, clamp(Math.round(v), 0, 60))); this.schedule(TIMING.opMs); }
 
     async readPromptTone() {
       const dv = await this.query(OP.READ, CMD.PROMPT_TONE);

@@ -28,6 +28,14 @@
         firmware: '1.2.8',
         eqIndex: 1,
         preGain: -3.0,
+        globalGain: 0,
+        digitalGain: 0,
+        digitalGainOn: false,
+        dacFilter: 0,
+        dacMode: 0,
+        gainLevel: 1,
+        led: true,
+        deviceVolume: 48,
         bands: defaultBands(),
         lrReverse: false,
         autoSleep: true,
@@ -64,6 +72,14 @@
             break;
           }
           case CMD.PRE_GAIN: s.preGain = dv.getInt16(3, true) / 256; break;
+          case CMD.DAC_OFFSET: s.globalGain = dv.getInt16(3, true) / 256; break;
+          case CMD.DIGITAL_GAIN: s.digitalGain = dv.getUint8(3) / 10; break;
+          case CMD.DIGITAL_GAIN_SWITCH: s.digitalGainOn = dv.getUint8(3) === 1; break;
+          case CMD.DAC_FILTER: s.dacFilter = dv.getUint8(3); break;
+          case CMD.DAC_MODE: s.dacMode = dv.getUint8(3); break;
+          case CMD.GAIN_LEVEL: s.gainLevel = dv.getUint8(3); break;
+          case CMD.LED: s.led = dv.getUint8(3) === 1; break;
+          case CMD.DEVICE_VOLUME: s.deviceVolume = dv.getUint8(3); break;
           case CMD.LR_CHANNEL_REVERSE: s.lrReverse = dv.getUint8(3) === 1; break;
           case CMD.AUTO_SLEEP: s.autoSleep = dv.getUint8(3) === 1; break;
           case CMD.PROMPT_TONE: s.prompt = { enabled: dv.getUint8(3) === 1, volume: dv.getUint8(4), conf: dv.getUint8(5) }; break;
@@ -96,6 +112,14 @@
             break;
           }
           case CMD.PRE_GAIN: res = this.reply(cmd, 2, (d, o) => d.setInt16(o, Math.round(s.preGain * 256), true)); break;
+          case CMD.DAC_OFFSET: res = this.reply(cmd, 2, (d, o) => d.setInt16(o, Math.round((s.globalGain || 0) * 256), true)); break;
+          case CMD.DIGITAL_GAIN: res = this.reply(cmd, 1, (d, o) => d.setUint8(o, Math.round((s.digitalGain || 0) * 10))); break;
+          case CMD.DIGITAL_GAIN_SWITCH: res = this.reply(cmd, 1, (d, o) => d.setUint8(o, s.digitalGainOn ? 1 : 0)); break;
+          case CMD.DAC_FILTER: res = this.reply(cmd, 1, (d, o) => d.setUint8(o, s.dacFilter || 0)); break;
+          case CMD.DAC_MODE: res = this.reply(cmd, 1, (d, o) => d.setUint8(o, s.dacMode || 0)); break;
+          case CMD.GAIN_LEVEL: res = this.reply(cmd, 1, (d, o) => d.setUint8(o, s.gainLevel ?? 1)); break;
+          case CMD.LED: res = this.reply(cmd, 1, (d, o) => d.setUint8(o, s.led !== false ? 1 : 0)); break;
+          case CMD.DEVICE_VOLUME: res = this.reply(cmd, 1, (d, o) => d.setUint8(o, s.deviceVolume ?? 48)); break;
           case CMD.LR_CHANNEL_REVERSE: res = this.reply(cmd, 1, (d, o) => d.setUint8(o, s.lrReverse ? 1 : 0)); break;
           case CMD.AUTO_SLEEP: res = this.reply(cmd, 1, (d, o) => d.setUint8(o, s.autoSleep ? 1 : 0)); break;
           case CMD.PROMPT_TONE: res = this.reply(cmd, 3, (d, o) => { d.setUint8(o, s.prompt.enabled ? 1 : 0); d.setUint8(o + 1, s.prompt.volume); d.setUint8(o + 2, s.prompt.conf); }); break;

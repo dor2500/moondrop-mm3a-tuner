@@ -68,6 +68,12 @@
         </button>
 
         <div class="pill-group">
+          <button class="btn ghost icon sm" id="btn-stash" hidden title="Stash EQ Slots">
+            <svg class="i" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+          <button class="btn ghost icon sm" id="btn-help" title="EQ Guide">
+            <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
           <button class="btn ghost icon sm" id="btn-theme" title="Toggle Dark/Light">
             <svg class="i" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
@@ -326,6 +332,7 @@
                     <button class="btn" id="btn-clear-measure" data-i18n="configs.clearMeasure">Clear Overlay</button>
                     <input type="file" id="measure-file" accept=".txt,.csv" hidden />
                   </div>
+                  <button class="btn" id="btn-open-autoeq" data-i18n="configs.openAutoEq">AutoEQ Solver (Match Target)</button>
                   <button class="btn primary" id="btn-open-calib" data-i18n="configs.startCalib">Open Speaker Calibration</button>
                 </div>
               </div>
@@ -460,6 +467,46 @@
           </div>
 
           <div class="panel-section">
+            <h5 data-i18n="panel.extended">Extended DSP &amp; DAC (All Devices)</h5>
+            <div class="setting stack">
+              <div class="row">
+                <span class="label" data-i18n="panel.globalGain">DAC Offset / Global Gain</span>
+                <span class="mono" id="val-global-gain">0.0 dB</span>
+              </div>
+              <input type="range" id="rng-global-gain" min="-18" max="12" step="0.5" value="0" />
+            </div>
+            <div class="setting stack">
+              <div class="row">
+                <span class="label" data-i18n="panel.digitalGain">Digital Gain Boost</span>
+                <span class="mono" id="val-digital-gain">0.0 dB</span>
+                <label class="switch"><input type="checkbox" id="sw-digital-gain" /><span></span></label>
+              </div>
+              <input type="range" id="rng-digital-gain" min="0" max="15" step="0.5" value="0" />
+            </div>
+            <div class="setting">
+              <span class="label" data-i18n="panel.dacFilter">DAC Filter</span>
+              <select class="input" id="sel-dac-filter" style="width:130px;height:30px;font-size:12px">
+                <option value="0">Fast Roll-Off</option>
+                <option value="1">Slow Roll-Off</option>
+                <option value="2">Min Phase Fast</option>
+                <option value="3">Min Phase Slow</option>
+                <option value="4">NOS / Bypass</option>
+              </select>
+            </div>
+            <div class="setting">
+              <span class="label" data-i18n="panel.gainLevel">Amp Gain Level</span>
+              <select class="input" id="sel-gain-level" style="width:110px;height:30px;font-size:12px">
+                <option value="0">Low</option>
+                <option value="1">High</option>
+              </select>
+            </div>
+            <div class="setting">
+              <span class="label" data-i18n="panel.led">Status LED</span>
+              <label class="switch"><input type="checkbox" id="sw-led" checked /><span></span></label>
+            </div>
+          </div>
+
+          <div class="panel-section">
             <h5 data-i18n="panel.maintenance">Maintenance &amp; Tools</h5>
             <div class="col">
               <button class="btn" id="btn-open-console">
@@ -497,6 +544,10 @@
   <div class="console" id="console-drawer">
     <div class="console-head">
       <strong data-i18n="console.title">HID Protocol Console (Report 0x4B)</strong>
+      <button class="btn sm" id="btn-proto-fw">Read FW</button>
+      <button class="btn sm" id="btn-proto-sn">Read SN</button>
+      <button class="btn sm" id="btn-proto-eq">Read Slot</button>
+      <button class="btn sm" id="btn-proto-ping">Stability Ping (10x)</button>
       <span class="spacer"></span>
       <button class="btn sm" id="btn-console-clear" data-i18n="console.clear">Clear</button>
       <button class="btn sm icon" id="btn-console-close">✕</button>
@@ -610,6 +661,66 @@
     <div class="dlg-foot">
       <button class="btn" onclick="this.closest('dialog').close()" data-i18n="calib.close">Close</button>
       <button class="btn primary" id="btn-calib-apply" disabled data-i18n="calib.applyCalib">Apply Correction to PEQ</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Stash EQ -->
+  <dialog id="dlg-stash">
+    <div class="dlg-head">
+      <h3 data-i18n="stash.title">Stash EQ Snapshots</h3>
+      <button class="btn ghost icon sm" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <div class="dlg-body col">
+      <p class="muted" style="margin:0" data-i18n="stash.desc">Temporarily park EQ variations while comparing curves.</p>
+      <div class="row">
+        <button class="btn primary sm" id="btn-stash-add" data-i18n="stash.saveBtn">Stash Current Curve</button>
+      </div>
+      <div id="stash-list" class="col"></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" onclick="this.closest('dialog').close()" data-i18n="settings.close">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog: AutoEQ Solver -->
+  <dialog id="dlg-autoeq">
+    <div class="dlg-head">
+      <h3 data-i18n="autoeq.title">AutoEQ Target Matcher</h3>
+      <button class="btn ghost icon sm" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <div class="dlg-body col">
+      <p class="muted" style="margin:0" data-i18n="autoeq.desc">Automatically fit 8 parametric filters to match a loaded REW measurement curve to a target curve.</p>
+      <div class="form-row">
+        <label data-i18n="autoeq.targetLabel">Target Curve</label>
+        <select class="input" id="autoeq-target">
+          <option value="harman">Harman Speaker Target</option>
+          <option value="flat">Flat 0 dB Reference</option>
+          <option value="warm">Warm Musical</option>
+          <option value="vshape">V-Shape</option>
+        </select>
+      </div>
+      <div id="autoeq-status" class="muted" style="font-size:12.5px"></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" onclick="this.closest('dialog').close()" data-i18n="connect.cancel">Cancel</button>
+      <button class="btn primary" id="btn-run-autoeq" data-i18n="autoeq.runBtn">Compute &amp; Load into PEQ</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog: EQ Help Guide -->
+  <dialog id="dlg-help">
+    <div class="dlg-head">
+      <h3 data-i18n="help.title">Parametric EQ Guide</h3>
+      <button class="btn ghost icon sm" onclick="this.closest('dialog').close()">✕</button>
+    </div>
+    <div class="dlg-body col" style="font-size:13px;line-height:1.6">
+      <p><b data-i18n="help.freqTitle">Frequency (Hz):</b> <span data-i18n="help.freqDesc">Center frequency of the filter (20 Hz sub-bass up to 20 kHz air).</span></p>
+      <p><b data-i18n="help.gainTitle">Gain (dB):</b> <span data-i18n="help.gainDesc">Boost (+) or cut (-) in decibels. Use Pre-Gain / Auto Anti-Clip to avoid digital clipping.</span></p>
+      <p><b data-i18n="help.qTitle">Q Factor:</b> <span data-i18n="help.qDesc">Bandwidth of the filter. Low Q (0.5–0.8) affects a wide range; high Q (3–10) targets narrow resonances.</span></p>
+      <p><b data-i18n="help.tipsTitle">Graph Shortcuts:</b> <span data-i18n="help.tipsDesc">Drag nodes to move Frequency/Gain, scroll mouse wheel to adjust Q, double-click a node to bypass.</span></p>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn primary" onclick="this.closest('dialog').close()" data-i18n="settings.close">Close</button>
     </div>
   </dialog>
 
